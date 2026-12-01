@@ -21,16 +21,3 @@ All pieces inherit from `Piece` and store `_owner` and `is_valid_move(start, end
 | **Axolotl** | Exactly 1 square | Exactly 1 square | Single-step move |
 | **Wombat** | Exactly 1 square | 1 to 3 squares (sliding) | Must have a clear path when sliding > 1 square |
 | **Quokka** | 1 to 4 squares (sliding) | Exactly 1 square | Must have a clear path when sliding > 1 square |
-
-## Usage Example
-
-```python
-from animal_game import AnimalGame  # Replace with your module filename if not __main__
-
-game = AnimalGame()
-game.print_board()
-
-if game.make_move("b1", "c2"):
-    print("Move succeeded. State:", game.get_game_state())
-
-game.print_board()
