@@ -1,5 +1,6 @@
 # Chopped. 
-An original Python app game created by Eric Cunningham 
+An original Python app game created by Eric Cunningham.
+
 A two-player terminal word game written in Python where players volley words constrained by length, starting letter, and word history until one player runs out of points.
 
 ## How to Play
