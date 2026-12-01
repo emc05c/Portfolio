@@ -1,0 +1,231 @@
+# Author: Eric Cunningham
+# GitHub username: emc05c
+# Date: 5/31/2026
+# Description: Portfolio Project AnimalGame board game framework. Includes the definition of the AnimalGame orchestration class and polymorphic piece logic.
+
+class Piece:
+    """An abstract base class representing a generic game piece.
+
+    Responsibilities:
+    Maintains the owner (player color) of the piece.
+    Defines the base structural contract for movement validation.
+
+    Communication:
+    Initialized by AnimalGame during board setup.
+    Inherited by Beluga, Axolotl, Wombat, and Quokka subclasses to share common attributes."""
+
+    def __init__(self, owner):
+        """Initializes the base piece with its owner.
+
+        Parameters:
+        owner (str): The player who owns this piece ('TANGERINE' or 'AMETHYST')."""
+
+        self._owner = owner
+
+    def get_owner(self):
+        """Returns the owner of the piece.
+
+        Returns:
+        str: 'TANGERINE' or 'AMETHYST'"""
+
+        return self._owner
+
+    def is_valid_move(self, start, end, board):
+        """An abstract template method to evaluate if a move is fundamentally valid for this piece.
+
+        Parameters:
+        start (tuple): A 0-indexed coordinate tuple (row, col) of the origin square.
+        end (tuple): A 0-indexed coordinate tuple (row, col) of the destination square.
+        board (dict): The current game board state mapping coordinates to Piece objects.
+
+        Returns:
+        boolean: True if the move is legal based on piece characteristics, False otherwise."""
+        pass
+
+
+class Beluga(Piece):
+    """Represents a Beluga piece.
+
+    Movement Profile:
+    Orthogonal 2 (Jumping) OR Diagonal 1.
+
+    Responsibilities:
+    Validates specific Beluga geometry.
+
+    Communication:
+    Inherits from Piece. Evaluated by AnimalGame during make_move operations."""
+
+    def __init__(self, owner):
+        """Initializes a Beluga piece with an owner."""
+        super().__init__(owner)
+
+    def is_valid_move(self, start, end, board):
+        """Validates Beluga rules: Exactly 2 squares orthogonally (jumping over pieces)
+        OR exactly 1 square diagonally.
+
+        Parameters:
+        start (tuple), end (tuple), board (dict)
+
+        Returns:
+        boolean: True if legal, False otherwise."""
+        pass
+
+
+class Axolotl(Piece):
+    """Represents an Axolotl piece.
+
+    Movement Profile:
+    Diagonal 1 (Jumping) OR Orthogonal 1.
+
+    Responsibilities:
+    Validates specific Axolotl geometry.
+
+    Communication:
+    Inherits from Piece. Evaluated by AnimalGame during make_move operations."""
+
+    def __init__(self, owner):
+        """Initializes an Axolotl piece with an owner."""
+        super().__init__(owner)
+
+    def is_valid_move(self, start, end, board):
+        """Validates Axolotl rules: Exactly 1 square diagonally OR exactly 1 square orthogonally.
+
+        Parameters:
+        start (tuple), end (tuple), board (dict)
+
+        Returns:
+        boolean: True if legal, False otherwise."""
+        pass
+
+
+class Wombat(Piece):
+    """Represents a Wombat piece.
+
+    Movement Profile:
+    Diagonal 3 (Sliding) OR Orthogonal 1.
+
+    Responsibilities:
+    Validates Wombat geometry and checks path blockages for sliding.
+
+    Communication:
+    Inherits from Piece. Communicates with the board dictionary to ensure path clearance."""
+
+    def __init__(self, owner):
+        """Initializes a Wombat piece with an owner."""
+        super().__init__(owner)
+
+    def is_valid_move(self, start, end, board):
+        """Validates Wombat rules: Up to 3 squares diagonally (sliding, blocked by intermediate pieces)
+        OR exactly 1 square orthogonally.
+
+        Parameters:
+        start (tuple), end (tuple), board (dict)
+
+        Returns:
+        boolean: True if legal, False otherwise."""
+        pass
+
+
+class Quokka(Piece):
+    """Represents a Quokka piece (The Critical Game Piece).
+
+    Movement Profile:
+    Orthogonal 4 (Sliding) OR Diagonal 1.
+
+    Responsibilities:
+    Validates Quokka geometry and checks path blockages for sliding.
+
+    Communication:
+    Inherits from Piece. Used by AnimalGame to check for game-ending captures."""
+
+    def __init__(self, owner):
+        """Initializes a Quokka piece with an owner."""
+        super().__init__(owner)
+
+    def is_valid_move(self, start, end, board):
+        """Validates Quokka rules: Up to 4 squares orthogonally (sliding, blocked by intermediate pieces)
+        OR exactly 1 square diagonally.
+
+        Parameters:
+        start (tuple), end (tuple), board (dict)
+
+        Returns:
+        boolean: True if legal, False otherwise."""
+        pass
+
+
+class AnimalGame:
+    """The controller/orchestrator class for managing the Animal Game state and rules.
+
+    Responsibilities:
+    Manages the board state mapping internal indices to Piece objects.
+    Tracks game status and current player turn order.
+    Parses algebraic notation strings to internal coordinate maps.
+    Validates game states, friendly-fire checks, and routes movement logic to Piece objects.
+
+    Communication:
+    Creates and holds instances of Beluga, Axolotl, Wombat, and Quokka pieces.
+    Interfaces directly with external game callers/test suites via make_move."""
+
+    def __init__(self):
+        """Initializes the game state, player turns, and builds the initial 7x7 board
+        layout mapping internal coordinates to corresponding Piece instances."""
+        self._board = {}  # Dict representation mapping (row, col) -> Piece
+        self._current_turn = 'TANGERINE'  # Convention example: Tangerine goes first
+        self._game_state = 'UNFINISHED'  # Values: 'UNFINISHED', 'TANGERINE_WON', 'AMETHYST_WON'
+
+    def get_game_state(self):
+        """Returns the current state of the game.
+
+        Returns:
+        - str: 'UNFINISHED', 'TANGERINE_WON', or 'AMETHYST_WON'"""
+        return self._game_state
+
+    def _convert_coordinates(self, position_string):
+        """A private helper method that converts algebraic text notation (e.g., 'a1')
+        to an internal 0-indexed tuple format (e.g., (0, 0)).
+
+        Parameters:
+        position_string (str): The algebraic square location (e.g., 'g7')
+
+        Returns:
+        tuple: (row_index, col_index)"""
+        pass
+
+    def _is_path_clear(self, start, end):
+        """A private helper method that scans the line between start and end positions
+        to see if any intermediate square contains a piece. Essential for sliding pieces.
+
+        Parameters:
+        start (tuple): Origin coordinate tuple
+        end (tuple): Target coordinate tuple
+
+        Returns:
+        boolean: True if all intermediate squares are empty, False otherwise."""
+        pass
+
+    def make_move(self, square_from, square_to):
+        """Executes a turn move on the board from a designated starting location to an ending one.
+        Updates turns and state indicators upon success.
+
+        If the piece at `square_to` is a Quokka, capturing it changes `_game_state`
+        to reflect the current player's victory.
+
+        Parameters:
+        square_from (str): Algebraic coordinate notation string for the moving piece.
+        square_to (str): Algebraic coordinate notation string for the target square.
+
+        Returns:
+        boolean: True if the move sequence was completely legal and executed; False otherwise."""
+        # 1. Reject move if self._game_state != 'UNFINISHED'
+        # 2. Convert coordinates and validate basic boundary/turn/friendly-fire rules
+        # 3. Call piece.is_valid_move() and check path clearance if it's a sliding piece
+        # 4. If target square contains an opponent's Quokka instance:
+        #      self._game_state = 'TANGERINE_WON' if self._current_turn == 'TANGERINE' else 'AMETHYST_WON'
+        # 5. Move piece, update self._current_turn, and return True
+        pass
+
+    def print_board(self):
+        """A developer utility method that prints a text representation of the
+        current board configuration to stdout for testing purposes."""
+        pass
